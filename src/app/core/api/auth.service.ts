@@ -88,12 +88,13 @@ export class AuthService extends BaseApiService {
   }
 
   hasActiveSession(): boolean {
+    // Route access follows the token; profile state is presentation data.
     if (!this.tokenService.hasTokens()) {
       this.clearSession();
       return false;
     }
 
-    return !!this._currentUser();
+    return true;
   }
 
   clearSession(): void {

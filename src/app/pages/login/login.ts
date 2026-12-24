@@ -97,11 +97,22 @@ export class LoginComponent {
     this.authService.login(payload, formValue.rememberMe).subscribe({
       next: ({ user }) => {
         this.store.dispatch(authActions.loginSucceeded({ user }));
-        this.isSubmitting.set(false);
-        this.toast.success('Đăng nhập thành công!', 'Thành công', {
-          positionClass: 'toast-top-right',
-        });
-        this.router.navigate(['/user-dashboard/grape-seed']);
+        void this.router
+          .navigateByUrl('/user-dashboard')
+          .then((navigated) => {
+            this.isSubmitting.set(false);
+            if (navigated && this.router.url.startsWith('/user-dashboard')) {
+              this.toast.success('Đăng nhập thành công!', 'Thành công', {
+                positionClass: 'toast-top-right',
+              });
+              return;
+            }
+            this.showNavigationError();
+          })
+          .catch(() => {
+            this.isSubmitting.set(false);
+            this.showNavigationError();
+          });
       },
       error: (error) => {
         this.isSubmitting.set(false);
@@ -111,6 +122,14 @@ export class LoginComponent {
           positionClass: 'toast-top-right',
         });
       },
+    });
+  }
+
+  private showNavigationError(): void {
+    const message = 'Đăng nhập thành công nhưng không mở được trang người dùng. Vui lòng thử lại.';
+    this.errorMessage.set(message);
+    this.toast.error(message, 'Lỗi', {
+      positionClass: 'toast-top-right',
     });
   }
 
