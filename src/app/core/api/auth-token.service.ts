@@ -4,7 +4,6 @@ import { Injectable } from '@angular/core';
 @Injectable({ providedIn: 'root' })
 export class AuthTokenService {
   private readonly ACCESS_TOKEN_KEY = 'accessToken';
-  private readonly REFRESH_TOKEN_KEY = 'refreshToken';
   private readonly REMEMBER_ME_KEY = 'rememberMe';
   private readonly EXPIRY_SKEW_MS = 30_000;
 
@@ -14,47 +13,37 @@ export class AuthTokenService {
     );
   }
 
-  getRefreshToken(): string | null {
-    return (
-      localStorage.getItem(this.REFRESH_TOKEN_KEY) ?? sessionStorage.getItem(this.REFRESH_TOKEN_KEY)
-    );
-  }
-
   shouldPersistSession(): boolean {
     return localStorage.getItem(this.REMEMBER_ME_KEY) === 'true';
   }
 
   hasTokens(): boolean {
-    return !!this.getAccessToken() && !!this.getRefreshToken();
+    return !!this.getAccessToken();
   }
 
   isAccessTokenExpired(): boolean {
     return this.isTokenExpired(this.getAccessToken());
   }
 
-  isRefreshTokenExpired(): boolean {
-    return this.isTokenExpired(this.getRefreshToken(), 0);
-  }
-
-  setTokens(accessToken: string, refreshToken: string, rememberMe = false): void {
+  setTokens(accessToken: string, rememberMe = false): void {
     localStorage.setItem(this.REMEMBER_ME_KEY, String(rememberMe));
 
     const targetStorage = rememberMe ? localStorage : sessionStorage;
     const otherStorage = rememberMe ? sessionStorage : localStorage;
 
     targetStorage.setItem(this.ACCESS_TOKEN_KEY, accessToken);
-    targetStorage.setItem(this.REFRESH_TOKEN_KEY, refreshToken);
 
     otherStorage.removeItem(this.ACCESS_TOKEN_KEY);
-    otherStorage.removeItem(this.REFRESH_TOKEN_KEY);
+    localStorage.removeItem('refreshToken');
+    sessionStorage.removeItem('refreshToken');
   }
 
   clear(): void {
     localStorage.removeItem(this.ACCESS_TOKEN_KEY);
-    localStorage.removeItem(this.REFRESH_TOKEN_KEY);
+    localStorage.removeItem('refreshToken');
     localStorage.removeItem(this.REMEMBER_ME_KEY);
     sessionStorage.removeItem(this.ACCESS_TOKEN_KEY);
-    sessionStorage.removeItem(this.REFRESH_TOKEN_KEY);
+    sessionStorage.removeItem('refreshToken');
   }
 
   private isTokenExpired(token: string | null, skewMs = this.EXPIRY_SKEW_MS): boolean {

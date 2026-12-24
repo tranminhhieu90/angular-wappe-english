@@ -1,7 +1,7 @@
 // core/services/auth.service.ts
 import { inject, Injectable, signal, computed } from '@angular/core';
 import { Router } from '@angular/router';
-import { finalize, map, Observable, of, tap, throwError } from 'rxjs';
+import { finalize, map, Observable, of, switchMap, tap } from 'rxjs';
 import { BaseApiService } from './base-api.service';
 import { AuthTokenService } from './auth-token.service';
 import {
@@ -42,24 +42,19 @@ export class AuthService extends BaseApiService {
   }
 
   register(payload: RegisterPayload): Observable<AuthPayload> {
-    return this.post<AuthResponse>('auth/register', payload).pipe(
-      map((res) => res.data),
-      tap((res) => this.handleAuthSuccess(res, true)),
+    return this.post<unknown>('auth/register', payload).pipe(
+      switchMap(() => this.login({ email: payload.email, password: payload.password }, true)),
     );
   }
 
   logout(): Observable<void> {
-    const refreshToken = this.tokenService.getRefreshToken();
-
-    if (!refreshToken || this.tokenService.isRefreshTokenExpired()) {
+    if (!this.tokenService.getAccessToken()) {
       this.clearSession();
       this.router.navigate(['/login']);
       return of(void 0);
     }
 
-    return this.post<void>('auth/logout', {
-      refreshToken,
-    }).pipe(
+    return this.post<void>('auth/logout', {}).pipe(
       finalize(() => {
         this.clearSession();
         this.router.navigate(['/login']);
@@ -82,22 +77,10 @@ export class AuthService extends BaseApiService {
 
   // ── Token ───────────────────────────────────────────────
   refreshToken(): Observable<AuthPayload> {
-    const refreshToken = this.tokenService.getRefreshToken();
-    if (!refreshToken || this.tokenService.isRefreshTokenExpired()) {
-      this.clearSession();
-      return throwError(() => new Error('Refresh token expired'));
-    }
-
-    return this.post<AuthResponse>('auth/refresh', {
-      refreshToken,
-    }).pipe(
+    return this.post<AuthResponse>('auth/refresh', {}).pipe(
       map((res) => res.data),
       tap((res) => {
-        this.tokenService.setTokens(
-          res.accessToken,
-          res.refreshToken,
-          this.tokenService.shouldPersistSession(),
-        );
+        this.tokenService.setTokens(res.accessToken, this.tokenService.shouldPersistSession());
         this._currentUser.set(res.user);
         this.saveUserToStorage(res.user);
       }),
@@ -105,7 +88,7 @@ export class AuthService extends BaseApiService {
   }
 
   hasActiveSession(): boolean {
-    if (!this.tokenService.hasTokens() || this.tokenService.isRefreshTokenExpired()) {
+    if (!this.tokenService.hasTokens()) {
       this.clearSession();
       return false;
     }
@@ -132,7 +115,7 @@ export class AuthService extends BaseApiService {
 
   // ── Helpers ─────────────────────────────────────────────
   private handleAuthSuccess(res: AuthPayload, rememberMe: boolean): void {
-    this.tokenService.setTokens(res.accessToken, res.refreshToken, rememberMe);
+    this.tokenService.setTokens(res.accessToken, rememberMe);
     this._currentUser.set(res.user);
     this.saveUserToStorage(res.user);
   }

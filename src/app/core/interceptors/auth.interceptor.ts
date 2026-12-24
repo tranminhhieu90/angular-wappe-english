@@ -17,21 +17,7 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const isAuthRequest = isAuthEndpoint(req.url);
   const shouldHandleAuth = !isAuthRequest;
   const token = tokenService.getAccessToken();
-  const refreshToken = tokenService.getRefreshToken();
-
-  if (shouldHandleAuth && refreshToken && tokenService.isRefreshTokenExpired()) {
-    authService.clearSession();
-    router.navigate(['/login']);
-    return throwError(() => new Error('Refresh token expired'));
-  }
-
   if (shouldHandleAuth && token && tokenService.isAccessTokenExpired()) {
-    if (!refreshToken) {
-      authService.clearSession();
-      router.navigate(['/login']);
-      return throwError(() => new Error('Refresh token missing'));
-    }
-
     return refreshAccessToken(authService).pipe(
       switchMap((res) => next(addAuthHeader(req, res.accessToken))),
       catchError((error) => handleRefreshFailure(error, authService, router)),
@@ -43,13 +29,6 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
   return next(authReq).pipe(
     catchError((error: HttpErrorResponse) => {
       if (error.status === 401 && shouldHandleAuth) {
-        const refreshToken = tokenService.getRefreshToken();
-        if (!refreshToken || tokenService.isRefreshTokenExpired()) {
-          authService.clearSession();
-          router.navigate(['/login']);
-          return throwError(() => error);
-        }
-
         return refreshAccessToken(authService).pipe(
           switchMap((res) => {
             return next(addAuthHeader(req, res.accessToken));
