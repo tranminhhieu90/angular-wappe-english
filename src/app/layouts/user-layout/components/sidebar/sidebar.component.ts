@@ -20,7 +20,10 @@ export class UserSideBarComponent {
   readonly menu: SidebarItem[] = SIDEBAR_MENU;
   readonly isLoggingOut = signal(false);
   readonly currentUser = this.store.selectSignal(selectCurrentUser);
-  readonly displayName = computed(() => this.currentUser()?.name.trim() || 'N');
+  readonly displayName = computed(() => {
+    const user = this.currentUser();
+    return user?.name?.trim() || user?.userName?.trim() || user?.email?.trim() || 'N';
+  });
   readonly userInitial = computed(() => this.displayName().charAt(0).toUpperCase() || 'N');
 
   logout(): void {

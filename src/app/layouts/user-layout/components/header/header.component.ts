@@ -19,9 +19,11 @@ export class UserHeaderComponent {
   private readonly router = inject(Router);
 
   readonly currentUser = this.store.selectSignal(selectCurrentUser);
-  readonly userInitial = computed(
-    () => this.currentUser()?.name.trim().charAt(0).toUpperCase() || '?',
-  );
+  readonly userInitial = computed(() => {
+    const user = this.currentUser();
+    const displayName = user?.name?.trim() || user?.userName?.trim() || user?.email?.trim() || '';
+    return displayName.charAt(0).toUpperCase() || '?';
+  });
 
   private readonly currentUrl = toSignal(
     this.router.events.pipe(
@@ -34,7 +36,6 @@ export class UserHeaderComponent {
 
   readonly pageTitle = computed(() => {
     const url = this.currentUrl();
-    // Tìm item khớp dài nhất (tránh '/user-dashboard' match '/user-dashboard/lessons')
     const matched = SIDEBAR_MENU.filter((item) => url.startsWith(item.link)).sort(
       (a, b) => b.link.length - a.link.length,
     )[0];

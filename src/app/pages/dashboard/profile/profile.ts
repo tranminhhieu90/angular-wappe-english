@@ -14,7 +14,7 @@ export class ProfileComponent {
   readonly currentUser = this.store.selectSignal(selectCurrentUser);
   readonly userInitials = computed(() => {
     const user = this.currentUser();
-    const displayName = user?.name.trim() || user?.email.trim() || '';
+    const displayName = user?.name?.trim() || user?.userName?.trim() || user?.email?.trim() || '';
 
     return (
       displayName

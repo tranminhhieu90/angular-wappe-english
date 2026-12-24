@@ -64,24 +64,9 @@ export const routes: Routes = [
     title: 'Dashboard | Wapple Engish',
     children: [
       {
-        path: '', // /user-dashboard
-        loadComponent: () =>
-          import('./pages/user-dashboard/user-home/user-home').then((m) => m.UserHomeComponent),
-        title: 'Home | Wapple Engish',
-      },
-      // {
-      //   path: 'create-lesson',
-      //   loadComponent: () =>
-      //     import('./pages/user-dashboard/create-lesson/create-lesson').then(
-      //       (m) => m.CreateLessonComponent,
-      //     ),
-      //   title: 'Tạo bài học | Wapple Engish',
-      // },
-      {
-        path: 'lessons',
-        loadComponent: () =>
-          import('./pages/user-dashboard/lessons/lessons').then((m) => m.LessonsComponent),
-        title: 'Danh sách bài | Wapple Engish',
+        path: '',
+        pathMatch: 'full',
+        redirectTo: 'grape-seed',
       },
       {
         path: 'grape-seed',

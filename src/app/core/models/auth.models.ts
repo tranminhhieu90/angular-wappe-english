@@ -13,7 +13,8 @@ export interface RegisterPayload {
 export interface UserProfile {
   id: string;
   email: string;
-  name: string;
+  name?: string;
+  userName?: string;
   role: string;
 }
 

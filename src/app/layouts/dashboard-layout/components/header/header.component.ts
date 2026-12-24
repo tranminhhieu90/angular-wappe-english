@@ -16,7 +16,9 @@ export class HeaderComponent {
   @Output() toggleDesktopSidebar = new EventEmitter<void>();
 
   readonly currentUser = this.store.selectSignal(selectCurrentUser);
-  readonly userInitial = computed(
-    () => this.currentUser()?.name.trim().charAt(0).toUpperCase() || '?',
-  );
+  readonly userInitial = computed(() => {
+    const user = this.currentUser();
+    const displayName = user?.name?.trim() || user?.userName?.trim() || user?.email?.trim() || '';
+    return displayName.charAt(0).toUpperCase() || '?';
+  });
 }
