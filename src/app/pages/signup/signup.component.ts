@@ -9,7 +9,7 @@ import {
 import { Router, RouterLink } from '@angular/router';
 import { AuthPageLayoutComponent } from '../../layouts/auth-page-layout/auth-page-layout.component';
 import { TuiButton, TuiIcon, TuiTextfield } from '@taiga-ui/core';
-import { TuiCheckbox, TuiChevron, TuiDataListWrapper, TuiSelect } from '@taiga-ui/kit';
+import { TuiCheckbox } from '@taiga-ui/kit';
 import { GoogleIconComponent } from '../../shared/components/icons/google-icon.component';
 import { AuthService } from '../../core/api/auth.service';
 
@@ -33,15 +33,12 @@ function strongPasswordValidator(control: AbstractControl): ValidationErrors | n
     TuiTextfield,
     TuiCheckbox,
     GoogleIconComponent,
-    TuiDataListWrapper,
-    TuiSelect,
   ],
   templateUrl: './signup.component.html',
   styleUrl: './signup.component.scss',
 })
 export class SignupComponent {
   private readonly fb = inject(FormBuilder);
-  protected readonly roles = ['admin', 'user'];
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
   readonly isSubmitting = signal(false);
@@ -126,7 +123,6 @@ export class SignupComponent {
     this.errorMessage.set(null);
 
     const data = {
-      role: 'user',
       userName: formValue.firstName + formValue.lastName,
       email: formValue.email,
       password: formValue.password,
