@@ -1,7 +1,7 @@
 // app.routes.ts
 // app.routes.ts
 import { Routes } from '@angular/router';
-import { authGuard } from './core/guards/auth.guard';
+import { authGuard, adminGuard } from './core/guards/auth.guard';
 
 export const routes: Routes = [
   {
@@ -30,24 +30,28 @@ export const routes: Routes = [
   },
   {
     path: 'dashboard',
-    canActivate: [authGuard],
+    canActivate: [adminGuard],
     loadComponent: () =>
       import('./layouts/dashboard-layout/dashboard-layout').then((m) => m.DashboardLayoutComponent),
     title: 'Dashboard | Wapple Engish',
     children: [
-      {
-        path: '', // /dashboard
-        loadComponent: () =>
-          import('./pages/dashboard/dashboard-home/dashboard-home').then(
-            (m) => m.DashboardHomeComponent,
-          ),
-        title: 'Dashboard Home | Wapple Engish',
-      },
+      { path: '', pathMatch: 'full', redirectTo: 'units' },
       {
         path: 'profile', // /dashboard/profile
         loadComponent: () =>
           import('./pages/dashboard/profile/profile').then((m) => m.ProfileComponent),
         title: 'Profile | Wapple Engish',
+      },
+      {
+        path: 'units',
+        loadComponent: () => import('./pages/dashboard/units/units').then((m) => m.UnitsComponent),
+        title: 'Quản lý Unit | Wapple English',
+      },
+      {
+        path: 'videos',
+        loadComponent: () =>
+          import('./pages/dashboard/videos/videos').then((m) => m.VideosComponent),
+        title: 'Quản lý Video | Wapple English',
       },
       {
         path: 'users', // /dashboard/users

@@ -1,0 +1,162 @@
+<section class="space-y-5">
+  <div>
+    <h1 class="text-2xl font-bold text-slate-800">Quản lý Video</h1>
+    <p class="mt-1 text-sm text-slate-500">Tải video lên và gắn vào unit.</p>
+  </div>
+  @if (errorMessage()) {
+    <p class="rounded-lg bg-rose-50 p-3 text-sm text-rose-700">{{ errorMessage() }}</p>
+  }
+  @if (successMessage()) {
+    <p class="rounded-lg bg-emerald-50 p-3 text-sm text-emerald-700">{{ successMessage() }}</p>
+  }
+  <form
+    [formGroup]="form"
+    (ngSubmit)="submit()"
+    class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm"
+  >
+    <div class="mb-4 flex items-center justify-between">
+      <h2 class="text-lg font-semibold">{{ editingId() === null ? 'Thêm video' : 'Sửa video' }}</h2>
+      @if (editingId() !== null) {
+        <button type="button" class="text-sm text-slate-500 underline" (click)="startCreate()">
+          Hủy sửa
+        </button>
+      }
+    </div>
+    <div class="grid gap-4 md:grid-cols-3">
+      <label class="text-sm font-medium"
+        >Tiêu đề<input
+          formControlName="title"
+          class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2"
+          placeholder="Bài 1: Chào hỏi"
+      /></label>
+      <label class="text-sm font-medium"
+        >Unit<select
+          formControlName="unit_id"
+          class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2"
+        >
+          @for (unit of units(); track unit.id) {
+            <option [ngValue]="unit.id">{{ unit.name }}</option>
+          }
+        </select></label
+      >
+      <label class="text-sm font-medium"
+        >Thứ tự<input
+          type="number"
+          min="0"
+          formControlName="order_index"
+          class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2"
+      /></label>
+    </div>
+    <label class="mt-4 block text-sm font-medium"
+      >Mô tả<textarea
+        formControlName="description"
+        rows="3"
+        class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2"
+      ></textarea>
+    </label>
+    <div class="mt-4 grid gap-4 md:grid-cols-2">
+      <label class="text-sm font-medium"
+        >File video {{ editingId() === null ? '(bắt buộc)' : '(để trống nếu giữ video cũ)'
+        }}<input
+          type="file"
+          #videoInput
+          accept="video/*"
+          class="mt-1 block w-full text-sm"
+          (change)="onVideoChange($event)" /></label
+      ><label class="text-sm font-medium"
+        >Thumbnail (tùy chọn)<input
+          type="file"
+          #thumbnailInput
+          accept="image/*"
+          class="mt-1 block w-full text-sm"
+          (change)="onThumbnailChange($event)"
+      /></label>
+    </div>
+    <button
+      type="submit"
+      class="mt-4 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
+      [disabled]="isSaving() || units().length === 0"
+    >
+      {{ isSaving() ? 'Đang tải lên...' : editingId() === null ? 'Tạo video' : 'Lưu thay đổi' }}
+    </button>
+  </form>
+  <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+    <label class="text-sm font-medium"
+      >Xem video thuộc unit
+      <select
+        class="ml-2 rounded-lg border border-slate-300 px-3 py-2"
+        [value]="selectedUnitId() ?? ''"
+        (change)="onFilterChange($event)"
+      >
+        @for (unit of units(); track unit.id) {
+          <option [value]="unit.id">{{ unit.name }}</option>
+        }
+      </select></label
+    >
+  </div>
+  <div class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+    <div class="border-b border-slate-200 px-5 py-4">
+      <h2 class="font-semibold">Danh sách video</h2>
+    </div>
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-sm">
+        <thead class="bg-slate-50 text-slate-500">
+          <tr>
+            <th class="px-5 py-3">ID</th>
+            <th class="px-5 py-3">Tiêu đề</th>
+            <th class="px-5 py-3">Thứ tự</th>
+            <th class="px-5 py-3 text-right">Thao tác</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (video of videos(); track video.id) {
+            <tr class="border-t border-slate-100">
+              <td class="px-5 py-3">{{ video.id }}</td>
+              <td class="px-5 py-3 font-medium">
+                <a
+                  [href]="video.url"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="text-indigo-600 underline"
+                  >{{ video.title }}</a
+                >
+                <div class="text-xs text-slate-500">{{ video.description }}</div>
+              </td>
+              <td class="px-5 py-3">{{ video.order_index }}</td>
+              <td class="px-5 py-3 text-right">
+                <button class="mr-3 text-indigo-600" (click)="startEdit(video)">Sửa</button
+                ><button class="text-rose-600" (click)="remove(video)">Xóa</button>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="4" class="px-5 py-8 text-center text-slate-500">
+                {{ isLoading() ? 'Đang tải...' : 'Chưa có video.' }}
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <div class="flex items-center justify-between border-t border-slate-100 px-5 py-3 text-sm">
+      <span>Trang {{ page() }} / {{ pageCount() }} · {{ total() }} video</span>
+      <div class="flex gap-2">
+        <button
+          type="button"
+          class="rounded border px-3 py-1 disabled:opacity-40"
+          [disabled]="page() <= 1"
+          (click)="changePage(page() - 1)"
+        >
+          Trước</button
+        ><button
+          type="button"
+          class="rounded border px-3 py-1 disabled:opacity-40"
+          [disabled]="page() * pageSize >= total()"
+          (click)="changePage(page() + 1)"
+        >
+          Sau
+        </button>
+      </div>
+    </div>
+  </div>
+</section>

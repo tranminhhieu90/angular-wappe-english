@@ -25,3 +25,12 @@ export const guestGuard: CanActivateFn = () => {
 
   return router.createUrlTree(['/dashboard']);
 };
+
+export const adminGuard: CanActivateFn = () => {
+  const authService = inject(AuthService);
+  const router = inject(Router);
+  if (!authService.hasActiveSession()) return router.createUrlTree(['/login']);
+  return authService.currentUser()?.role === 'admin'
+    ? true
+    : router.createUrlTree(['/user-dashboard']);
+};

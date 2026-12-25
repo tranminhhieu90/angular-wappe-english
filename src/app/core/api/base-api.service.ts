@@ -48,6 +48,8 @@ export class BaseApiService {
 
   private handleError(error: any): Observable<never> {
     let message = 'Đã xảy ra lỗi. Vui lòng thử lại.';
+    if (error.status === 400 && typeof error.error?.message === 'string')
+      message = error.error.message;
     if (error.status === 0) message = 'Không thể kết nối đến server.';
     if (error.status === 401) message = 'Phiên đăng nhập hết hạn.';
     if (error.status === 403) message = 'Bạn không có quyền thực hiện thao tác này.';

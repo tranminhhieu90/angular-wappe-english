@@ -2,7 +2,7 @@ import { Component, Input, Output, EventEmitter, inject, signal } from '@angular
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { TuiIcon } from '@taiga-ui/core';
-import { SIDEBAR_MENU, SidebarGroup } from './sidebar.config';
+import { SIDEBAR_MENU, SidebarItem } from './sidebar.config';
 import { AuthService } from '@/app/core/api/auth.service';
 import { Store } from '@ngrx/store';
 import { authActions } from '@/app/store/auth/auth.actions';
@@ -21,18 +21,8 @@ export class SidebarComponent {
   @Input() isCollapsed = false;
   @Output() close = new EventEmitter<void>();
 
-  readonly menu: SidebarGroup[] = SIDEBAR_MENU;
+  readonly menu: SidebarItem[] = SIDEBAR_MENU;
   readonly isLoggingOut = signal(false);
-  openGroups = new Set<string>(['Dashboard']); // mở sẵn Dashboard
-
-  toggleGroup(label: string) {
-    this.openGroups.has(label) ? this.openGroups.delete(label) : this.openGroups.add(label);
-  }
-
-  isGroupOpen(label: string) {
-    return this.openGroups.has(label);
-  }
-
   logout(): void {
     if (this.isLoggingOut()) {
       return;

@@ -98,10 +98,14 @@ export class LoginComponent {
       next: ({ user }) => {
         this.store.dispatch(authActions.loginSucceeded({ user }));
         void this.router
-          .navigateByUrl('/user-dashboard')
+          .navigateByUrl(user.role === 'admin' ? '/dashboard' : '/user-dashboard')
           .then((navigated) => {
             this.isSubmitting.set(false);
-            if (navigated && this.router.url.startsWith('/user-dashboard')) {
+            if (
+              navigated &&
+              (this.router.url.startsWith('/user-dashboard') ||
+                this.router.url.startsWith('/dashboard'))
+            ) {
               this.toast.success('Đăng nhập thành công!', 'Thành công', {
                 positionClass: 'toast-top-right',
               });
@@ -126,7 +130,7 @@ export class LoginComponent {
   }
 
   private showNavigationError(): void {
-    const message = 'Đăng nhập thành công nhưng không mở được trang người dùng. Vui lòng thử lại.';
+    const message = 'Đăng nhập thành công nhưng không mở được trang phù hợp. Vui lòng thử lại.';
     this.errorMessage.set(message);
     this.toast.error(message, 'Lỗi', {
       positionClass: 'toast-top-right',

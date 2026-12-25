@@ -1,0 +1,122 @@
+<section class="space-y-5">
+  <div>
+    <h1 class="text-2xl font-bold text-slate-800">Quản lý Unit</h1>
+    <p class="mt-1 text-sm text-slate-500">Tạo, chỉnh sửa và xóa các unit học tập.</p>
+  </div>
+  @if (errorMessage()) {
+    <p class="rounded-lg bg-rose-50 p-3 text-sm text-rose-700">{{ errorMessage() }}</p>
+  }
+  @if (successMessage()) {
+    <p class="rounded-lg bg-emerald-50 p-3 text-sm text-emerald-700">{{ successMessage() }}</p>
+  }
+  <form
+    [formGroup]="form"
+    (ngSubmit)="submit()"
+    class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm"
+  >
+    <div class="mb-4 flex items-center justify-between">
+      <h2 class="text-lg font-semibold">{{ editingId() === null ? 'Thêm unit' : 'Sửa unit' }}</h2>
+      @if (editingId() !== null) {
+        <button type="button" class="text-sm text-slate-500 underline" (click)="startCreate()">
+          Hủy sửa
+        </button>
+      }
+    </div>
+    <div class="grid gap-4 md:grid-cols-3">
+      <label class="text-sm font-medium"
+        >Tên unit<input
+          formControlName="name"
+          class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2"
+          placeholder="Unit 1: Greetings"
+      /></label>
+      <label class="text-sm font-medium"
+        >Thứ tự<input
+          type="number"
+          formControlName="order_index"
+          class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2"
+          min="0"
+      /></label>
+      <label class="text-sm font-medium"
+        >Thumbnail<input
+          type="file"
+          #thumbnailInput
+          accept="image/*"
+          class="mt-1 block w-full text-sm"
+          (change)="onThumbnailChange($event)"
+      /></label>
+    </div>
+    <label class="mt-4 block text-sm font-medium"
+      >Mô tả<textarea
+        formControlName="description"
+        rows="3"
+        class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2"
+      ></textarea>
+    </label>
+    <button
+      type="submit"
+      class="mt-4 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
+      [disabled]="isSaving()"
+    >
+      {{ isSaving() ? 'Đang lưu...' : editingId() === null ? 'Tạo unit' : 'Lưu thay đổi' }}
+    </button>
+  </form>
+  <div class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+    <div class="border-b border-slate-200 px-5 py-4">
+      <h2 class="font-semibold">Danh sách unit</h2>
+    </div>
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-sm">
+        <thead class="bg-slate-50 text-slate-500">
+          <tr>
+            <th class="px-5 py-3">ID</th>
+            <th class="px-5 py-3">Tên</th>
+            <th class="px-5 py-3">Thứ tự</th>
+            <th class="px-5 py-3 text-right">Thao tác</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (unit of units(); track unit.id) {
+            <tr class="border-t border-slate-100">
+              <td class="px-5 py-3">{{ unit.id }}</td>
+              <td class="px-5 py-3 font-medium">
+                {{ unit.name }}
+                <div class="text-xs text-slate-500">{{ unit.description }}</div>
+              </td>
+              <td class="px-5 py-3">{{ unit.order_index }}</td>
+              <td class="px-5 py-3 text-right">
+                <button class="mr-3 text-indigo-600" (click)="startEdit(unit)">Sửa</button
+                ><button class="text-rose-600" (click)="remove(unit)">Xóa</button>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="4" class="px-5 py-8 text-center text-slate-500">
+                {{ isLoading() ? 'Đang tải...' : 'Chưa có unit.' }}
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <div class="flex items-center justify-between border-t border-slate-100 px-5 py-3 text-sm">
+      <span>Trang {{ page() }} / {{ pageCount() }} · {{ total() }} unit</span>
+      <div class="flex gap-2">
+        <button
+          type="button"
+          class="rounded border px-3 py-1 disabled:opacity-40"
+          [disabled]="page() <= 1"
+          (click)="changePage(page() - 1)"
+        >
+          Trước</button
+        ><button
+          type="button"
+          class="rounded border px-3 py-1 disabled:opacity-40"
+          [disabled]="page() * pageSize >= total()"
+          (click)="changePage(page() + 1)"
+        >
+          Sau
+        </button>
+      </div>
+    </div>
+  </div>
+</section>

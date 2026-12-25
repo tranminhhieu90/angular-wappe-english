@@ -1,37 +1,12 @@
-export interface SidebarChild {
+export interface SidebarItem {
   label: string;
   icon: string;
   link: string;
-  exact?: boolean;
 }
 
-export interface SidebarGroup {
-  label: string;
-  icon: string;
-  badge?: string;
-  children: SidebarChild[];
-}
-
-export const SIDEBAR_MENU: SidebarGroup[] = [
-  {
-    label: 'Dashboard',
-    icon: '@tui.layout-dashboard',
-    children: [
-      { label: 'eCommerce', icon: '@tui.shopping-cart', link: '/dashboard', exact: true },
-      { label: 'User Profile', icon: '@tui.circle-user', link: '/dashboard/profile' },
-      { label: 'User Management', icon: '@tui.users', link: '/dashboard/users' },
-      { label: 'Orders', icon: '@tui.package', link: '/dashboard/orders' },
-      { label: 'Media', icon: '@tui.image', link: '/dashboard/photos' },
-    ],
-  },
-  {
-    label: 'AI Assistant',
-    icon: '@tui.bot',
-    badge: 'NEW',
-    children: [
-      { label: 'Text Generator', icon: '@tui.text', link: '#' },
-      { label: 'Image Generator', icon: '@tui.image', link: '#' },
-      { label: 'Code Generator', icon: '@tui.code', link: '#' },
-    ],
-  },
+export const SIDEBAR_MENU: SidebarItem[] = [
+  { label: 'Quản lý Unit', icon: '@tui.layers', link: '/dashboard/units' },
+  { label: 'Quản lý Video', icon: '@tui.video', link: '/dashboard/videos' },
+  { label: 'Quản lý người dùng', icon: '@tui.users', link: '/dashboard/users' },
+  { label: 'Hồ sơ', icon: '@tui.circle-user', link: '/dashboard/profile' },
 ];
