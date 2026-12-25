@@ -26,6 +26,13 @@ export interface UnitsResponse {
 export class UnitService extends BaseApiService {
   protected override readonly serviceName = 'base' as const;
 
+  getMyUnits(params?: { page?: number; limit?: number }): Observable<UnitsResponse> {
+    const query: Record<string, string> = {};
+    if (params?.page) query['page'] = String(params.page);
+    if (params?.limit) query['limit'] = String(params.limit);
+    return this.get<UnitsResponse>('me/units', query);
+  }
+
   getUnits(params?: { page?: number; limit?: number }): Observable<UnitsResponse> {
     const query: Record<string, string> = {};
     if (params?.page) query['page'] = String(params.page);

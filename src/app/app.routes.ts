@@ -36,6 +36,7 @@ export const routes: Routes = [
     title: 'Dashboard | Wapple Engish',
     children: [
       { path: '', pathMatch: 'full', redirectTo: 'units' },
+      { path: 'access', pathMatch: 'full', redirectTo: 'users' },
       {
         path: 'profile', // /dashboard/profile
         loadComponent: () =>

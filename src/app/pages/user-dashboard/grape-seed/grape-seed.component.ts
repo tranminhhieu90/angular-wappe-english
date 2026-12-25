@@ -25,7 +25,7 @@ export class GrapeSeedComponent implements OnInit, OnDestroy {
   readonly activeVideo = signal<VideoDto | null>(null);
 
   ngOnInit(): void {
-    this.unitService.getUnits().subscribe({
+    this.unitService.getMyUnits().subscribe({
       next: (response) => {
         const data = Array.isArray(response) ? response : ((response as UnitsResponse).data ?? []);
         this.units.set(data);
@@ -58,7 +58,7 @@ export class GrapeSeedComponent implements OnInit, OnDestroy {
     this.videoError.set(null);
     this.isLoadingVideos.set(true);
 
-    this.videoRequest = this.videoService.getVideosByUnit(unit.id).subscribe({
+    this.videoRequest = this.videoService.getMyVideosByUnit(unit.id).subscribe({
       next: (response) => {
         const data = Array.isArray(response) ? response : ((response as VideosResponse).data ?? []);
         this.videos.set(data);

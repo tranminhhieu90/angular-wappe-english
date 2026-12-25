@@ -23,6 +23,12 @@ export interface PaginationMeta {
   limit: number;
 }
 
+export interface AssignedUnit {
+  unit_id: number;
+  status: string;
+  unit: { id: number; name: string };
+}
+
 export interface UsersResponse {
   statusCode: number;
   success: boolean;
@@ -36,6 +42,7 @@ export interface UsersResponse {
 export interface GetUsersParams {
   page?: number;
   limit?: number;
+  search?: string;
   [key: string]: string | number | undefined;
 }
 
@@ -48,7 +55,20 @@ export class UserService extends BaseApiService {
     const queryParams: Record<string, string> = {};
     if (params.page != null) queryParams['page'] = String(params.page);
     if (params.limit != null) queryParams['limit'] = String(params.limit);
+    if (params.search) queryParams['search'] = params.search;
 
     return this.get<UsersResponse>('users', queryParams);
+  }
+
+  getAssignedUnits(userId: number): Observable<{ data: AssignedUnit[] }> {
+    return this.get<{ data: AssignedUnit[] }>(`users/${userId}/units`);
+  }
+
+  assignUnit(userId: number, unitId: number): Observable<unknown> {
+    return this.post(`users/${userId}/units/${unitId}`, {});
+  }
+
+  revokeUnit(userId: number, unitId: number): Observable<unknown> {
+    return this.delete(`users/${userId}/units/${unitId}`);
   }
 }

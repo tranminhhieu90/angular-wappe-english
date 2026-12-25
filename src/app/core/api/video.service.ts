@@ -31,6 +31,16 @@ export interface VideosResponse {
 export class VideoService extends BaseApiService {
   protected override readonly serviceName = 'base' as const;
 
+  getMyVideosByUnit(
+    unitId: number,
+    params?: { page?: number; limit?: number },
+  ): Observable<VideosResponse> {
+    const query: Record<string, string> = {};
+    if (params?.page) query['page'] = String(params.page);
+    if (params?.limit) query['limit'] = String(params.limit);
+    return this.get<VideosResponse>(`me/units/${unitId}/videos`, query);
+  }
+
   getVideosByUnit(
     unitId: number,
     params?: { page?: number; limit?: number },
