@@ -1,10 +1,16 @@
-<div class="flex min-h-screen bg-slate-100 text-slate-800">
-  <!-- Sidebar -->
-  <user-sidebar />
-  <!-- Main -->
+<div class="relative flex min-h-screen bg-slate-100 text-slate-800">
+  @if (isSidebarOpen) {
+    <button
+      type="button"
+      class="fixed inset-0 z-40 bg-slate-950/40 lg:hidden"
+      aria-label="Đóng menu"
+      (click)="closeSidebar()"
+    ></button>
+  }
+  <user-sidebar [isOpen]="isSidebarOpen" (closeRequested)="closeSidebar()" />
   <div class="flex min-w-0 flex-1 flex-col">
-    <user-dashboard-header />
-    <main class="min-w-0 flex-1 p-4 sm:p-6">
+    <user-dashboard-header (menuToggle)="toggleSidebar()" />
+    <main class="min-w-0 flex-1 p-3 sm:p-6">
       <router-outlet />
     </main>
   </div>

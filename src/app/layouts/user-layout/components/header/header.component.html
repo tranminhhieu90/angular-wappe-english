@@ -1,8 +1,17 @@
 <header class="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur">
-  <div class="flex h-16 items-center justify-between px-4 sm:px-6">
-    <h1 class="text-lg font-bold text-slate-800">{{ pageTitle() }}</h1>
-    <div class="flex items-center gap-3">
-      <!-- Notification -->
+  <div class="flex h-16 items-center justify-between px-3 sm:px-6">
+    <div class="flex min-w-0 items-center gap-2">
+      <button
+        type="button"
+        class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 text-slate-600 transition hover:bg-slate-50 lg:hidden"
+        aria-label="Mở menu"
+        (click)="menuToggle.emit()"
+      >
+        <tui-icon icon="@tui.menu" class="text-base"></tui-icon>
+      </button>
+      <h1 class="truncate text-base font-bold text-slate-800 sm:text-lg">{{ pageTitle() }}</h1>
+    </div>
+    <div class="flex items-center gap-2 sm:gap-3">
       <button
         type="button"
         class="relative inline-flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 text-slate-600 transition hover:bg-slate-50"
@@ -10,7 +19,6 @@
         <tui-icon icon="@tui.bell" class="text-sm"></tui-icon>
         <span class="absolute right-2 top-2 h-2 w-2 rounded-full bg-rose-500"></span>
       </button>
-      <!-- User -->
       <div
         class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500 to-amber-500 text-sm font-bold text-white shadow-sm"
       >

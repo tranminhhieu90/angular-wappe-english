@@ -1,70 +1,137 @@
 <div class="grape-seed-page">
   @if (isLoading()) {
-    <p class="state-text">Đang tải...</p>
+    <section class="page-state page-state--card" aria-live="polite">
+      <span class="loading-spinner" aria-hidden="true"></span>
+      <p>Đang tải lộ trình học...</p>
+    </section>
   } @else if (error()) {
-    <p class="state-text state-text--error">{{ error() }}</p>
-  } @else if (units().length === 0) {
-    <p class="state-text">Bạn chưa có unit để học.</p>
+    <section class="page-state page-state--card page-state--error" role="alert">
+      <span class="page-state__icon" aria-hidden="true">!</span>
+      <p>{{ error() }}</p>
+    </section>
   } @else {
-    <div class="units-grid">
-      @for (unit of units(); track unit.id) {
-        <button
-          type="button"
-          class="unit-card"
-          [class.unit-card--selected]="selectedUnit()?.id === unit.id"
-          [attr.aria-pressed]="selectedUnit()?.id === unit.id"
-          (click)="selectUnit(unit)"
-        >
-          <img
-            class="unit-card__img"
-            [src]="unit.thumbnail_url || 'assets/images/unit-placeholder.png'"
-            [alt]="unit.name"
-            loading="lazy"
-          />
-          <span class="unit-card__title">{{ unit.name }}</span>
-        </button>
-      }
-    </div>
+    <header class="learning-hero">
+      <div class="learning-hero__content">
+        <span class="eyebrow"><span class="eyebrow__dot"></span> Lộ trình học của bạn</span>
+        <h1>Grape Seed</h1>
+        <p>Chọn một Unit để bắt đầu học qua các video bài giảng.</p>
+      </div>
+      <div class="learning-hero__art" aria-hidden="true">
+        <span class="hero-orb hero-orb--one"></span>
+        <span class="hero-orb hero-orb--two"></span>
+        <span class="hero-leaf hero-leaf--one"></span>
+        <span class="hero-leaf hero-leaf--two"></span>
+      </div>
+      <div class="learning-hero__stat">
+        <strong>{{ units().length }}</strong>
+        <span>Unit được cấp</span>
+      </div>
+    </header>
 
-    @if (selectedUnit(); as unit) {
-      <section class="videos-section" aria-live="polite">
-        <div class="videos-section__heading">
+    @if (units().length === 0) {
+      <section class="page-state page-state--card page-state--empty">
+        <span class="page-state__icon" aria-hidden="true">✓</span>
+        <h2>Chưa có Unit nào</h2>
+        <p>Bạn chưa được cấp Unit học. Hãy liên hệ quản trị viên để được mở quyền truy cập.</p>
+      </section>
+    } @else {
+      <section class="units-section" aria-labelledby="units-heading">
+        <div class="section-heading">
           <div>
-            <span>Video bài học</span>
-            <h2>{{ unit.name }}</h2>
+            <span class="section-heading__label">Nội dung của bạn</span>
+            <h2 id="units-heading">Chọn Unit để học</h2>
           </div>
-          @if (!isLoadingVideos() && !videoError()) {
-            <strong>{{ videos().length }} video</strong>
-          }
+          <span class="section-heading__count">{{ units().length }} Unit</span>
         </div>
 
-        @if (isLoadingVideos()) {
-          <p class="state-text">Đang tải video...</p>
-        } @else if (videoError()) {
-          <p class="state-text state-text--error">{{ videoError() }}</p>
-        } @else if (videos().length === 0) {
-          <p class="state-text">Unit này chưa có video.</p>
-        } @else {
-          <div class="videos-grid">
-            @for (video of videos(); track video.id) {
-              <button type="button" class="video-card" (click)="openVideo(video)">
-                <span
-                  class="video-card__preview"
-                  [style.background-image]="
-                    video.thumbnail_url ? 'url(' + video.thumbnail_url + ')' : null
-                  "
-                >
-                  <span class="video-card__play" aria-hidden="true"></span>
-                  @if (video.duration) {
-                    <span class="video-card__duration">{{ formatDuration(video.duration) }}</span>
-                  }
+        <div class="units-grid">
+          @for (unit of units(); track unit.id; let index = $index) {
+            <button
+              type="button"
+              class="unit-card"
+              [class.unit-card--selected]="selectedUnit()?.id === unit.id"
+              [attr.aria-pressed]="selectedUnit()?.id === unit.id"
+              (click)="selectUnit(unit)"
+            >
+              <span class="unit-card__media">
+                @if (unit.thumbnail_url) {
+                  <img
+                    class="unit-card__img"
+                    [src]="unit.thumbnail_url"
+                    [alt]="unit.name"
+                    loading="lazy"
+                  />
+                }
+                <span class="unit-card__fallback" aria-hidden="true"></span>
+                <span class="unit-card__number">{{ index + 1 }}</span>
+                @if (selectedUnit()?.id === unit.id) {
+                  <span class="unit-card__selected-mark" aria-hidden="true">✓</span>
+                }
+              </span>
+              <span class="unit-card__body">
+                <span class="unit-card__title">{{ unit.name }}</span>
+                <span class="unit-card__action">
+                  {{ selectedUnit()?.id === unit.id ? 'Đang học' : 'Xem bài học' }}
+                  <span aria-hidden="true">→</span>
                 </span>
-                <span class="video-card__title">{{ video.title }}</span>
-              </button>
+              </span>
+            </button>
+          }
+        </div>
+      </section>
+
+      @if (selectedUnit(); as unit) {
+        <section class="videos-section" aria-live="polite" aria-labelledby="videos-heading">
+          <div class="videos-section__heading">
+            <div class="videos-section__title-wrap">
+              <span class="section-heading__label">Unit đang chọn</span>
+              <h2 id="videos-heading">{{ unit.name }}</h2>
+            </div>
+            @if (!isLoadingVideos() && !videoError()) {
+              <span class="section-heading__count">{{ videos().length }} video</span>
             }
           </div>
-        }
-      </section>
+
+          @if (isLoadingVideos()) {
+            <div class="page-state page-state--inline">
+              <span class="loading-spinner" aria-hidden="true"></span>
+              <p>Đang tải video bài học...</p>
+            </div>
+          } @else if (videoError()) {
+            <div class="page-state page-state--inline page-state--error" role="alert">
+              <p>{{ videoError() }}</p>
+            </div>
+          } @else if (videos().length === 0) {
+            <div class="page-state page-state--inline page-state--empty">
+              <p>Unit này chưa có video bài học.</p>
+            </div>
+          } @else {
+            <div class="videos-grid">
+              @for (video of videos(); track video.id; let index = $index) {
+                <button type="button" class="video-card" (click)="openVideo(video)">
+                  <span
+                    class="video-card__preview"
+                    [style.background-image]="
+                      video.thumbnail_url ? 'url(' + video.thumbnail_url + ')' : null
+                    "
+                  >
+                    <span class="video-card__shade"></span>
+                    <span class="video-card__play" aria-hidden="true"></span>
+                    <span class="video-card__lesson">Bài {{ index + 1 }}</span>
+                    @if (video.duration) {
+                      <span class="video-card__duration">{{ formatDuration(video.duration) }}</span>
+                    }
+                  </span>
+                  <span class="video-card__body">
+                    <span class="video-card__title">{{ video.title }}</span>
+                    <span class="video-card__watch">Xem video <span aria-hidden="true">→</span></span>
+                  </span>
+                </button>
+              }
+            </div>
+          }
+        </section>
+      }
     }
   }
 </div>
@@ -90,7 +157,10 @@
         autoplay
         playsinline
       ></video>
-      <p class="video-player__title">{{ video.title }}</p>
+      <div class="video-player__caption">
+        <span>Đang phát bài học</span>
+        <p>{{ video.title }}</p>
+      </div>
     </div>
   </div>
 }

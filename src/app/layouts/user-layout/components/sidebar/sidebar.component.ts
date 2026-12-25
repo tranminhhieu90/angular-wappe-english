@@ -1,4 +1,4 @@
-import { Component, computed, Input, Output, EventEmitter, inject, signal } from '@angular/core';
+import { Component, computed, EventEmitter, inject, Input, Output, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { TuiIcon } from '@taiga-ui/core';
@@ -17,6 +17,9 @@ import { selectCurrentUser } from '@/app/store/auth/auth.selectors';
 export class UserSideBarComponent {
   private readonly authService = inject(AuthService);
   private readonly store = inject(Store);
+  @Input() isOpen = false;
+  @Output() readonly closeRequested = new EventEmitter<void>();
+
   readonly menu: SidebarItem[] = SIDEBAR_MENU;
   readonly isLoggingOut = signal(false);
   readonly currentUser = this.store.selectSignal(selectCurrentUser);

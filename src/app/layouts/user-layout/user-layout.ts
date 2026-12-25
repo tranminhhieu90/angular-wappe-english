@@ -11,15 +11,11 @@ import { UserHeaderComponent } from './components/header/header.component';
 })
 export class UserLayoutComponent {
   isSidebarOpen = false;
-  isSidebarCollapsed = false;
 
   toggleSidebar() {
     this.isSidebarOpen = !this.isSidebarOpen;
   }
   closeSidebar() {
     this.isSidebarOpen = false;
-  }
-  toggleDesktopSidebar() {
-    this.isSidebarCollapsed = !this.isSidebarCollapsed;
   }
 }

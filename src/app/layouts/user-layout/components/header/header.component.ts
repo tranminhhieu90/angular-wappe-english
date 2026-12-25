@@ -1,7 +1,7 @@
 import { selectCurrentUser } from '@/app/store/auth/auth.selectors';
 import { SIDEBAR_MENU } from '../sidebar/sidebar.config';
 import { CommonModule } from '@angular/common';
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, EventEmitter, inject, Output } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router } from '@angular/router';
 import { filter, map, startWith } from 'rxjs';
@@ -15,6 +15,7 @@ import { TuiIcon } from '@taiga-ui/core';
   templateUrl: './header.component.html',
 })
 export class UserHeaderComponent {
+  @Output() readonly menuToggle = new EventEmitter<void>();
   private readonly store = inject(Store);
   private readonly router = inject(Router);
 
