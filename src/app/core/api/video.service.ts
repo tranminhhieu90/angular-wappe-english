@@ -43,12 +43,17 @@ export class VideoService extends BaseApiService {
 
   getVideosByUnit(
     unitId: number,
-    params?: { page?: number; limit?: number },
+    params?: { page?: number; limit?: number; title?: string },
   ): Observable<VideosResponse> {
     const query: Record<string, string> = { unit_id: String(unitId) };
     if (params?.page) query['page'] = String(params.page);
     if (params?.limit) query['limit'] = String(params.limit);
+    if (params?.title) query['title'] = params.title;
     return this.get<VideosResponse>('videos', query);
+  }
+
+  getMyVideoPlaybackUrl(unitId: number, videoId: number): Observable<{ data: { url: string } }> {
+    return this.get<{ data: { url: string } }>(`me/units/${unitId}/videos/${videoId}/play`);
   }
 
   createVideo(payload: VideoPayload): Observable<{ data: VideoDto }> {

@@ -1,6 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, computed, ElementRef, inject, OnInit, signal, ViewChild } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Subscription } from 'rxjs';
 import { UnitDto, UnitService } from '@/app/core/api/unit.service';
 import { VideoDto, VideoPayload, VideoService } from '@/app/core/api/video.service';
 
@@ -24,6 +25,9 @@ export class VideosComponent implements OnInit {
   readonly pageCount = computed(() => Math.max(1, Math.ceil(this.total() / this.pageSize)));
   readonly videos = signal<VideoDto[]>([]);
   readonly selectedUnitId = signal<number | null>(null);
+  readonly searchTitle = signal('');
+  readonly appliedSearchTitle = signal('');
+  private videosRequest?: Subscription;
   readonly editingId = signal<number | null>(null);
   readonly isLoading = signal(false);
   readonly isSaving = signal(false);
@@ -59,17 +63,31 @@ export class VideosComponent implements OnInit {
     this.selectedUnitId.set(id || null);
     this.videos.set([]);
     this.page.set(1);
+    this.searchTitle.set('');
+    this.appliedSearchTitle.set('');
     if (id) this.loadVideos(id);
+  }
+
+  onSearch(event: Event): void {
+    this.searchTitle.set((event.target as HTMLInputElement).value);
+  }
+
+  applySearch(): void {
+    this.appliedSearchTitle.set(this.searchTitle().trim());
+    this.page.set(1);
+    this.loadVideos();
   }
 
   loadVideos(unitId = this.selectedUnitId()): void {
     if (!unitId) return;
+    this.videosRequest?.unsubscribe();
     this.isLoading.set(true);
-    this.videoService
-      .getVideosByUnit(unitId, { page: this.page(), limit: this.pageSize })
+    this.errorMessage.set(null);
+    this.videosRequest = this.videoService
+      .getVideosByUnit(unitId, { page: this.page(), limit: this.pageSize, title: this.appliedSearchTitle() })
       .subscribe({
         next: (res) => {
-          if (this.selectedUnitId() === unitId) this.videos.set(res.data ?? []);
+          this.videos.set(res.data ?? []);
           this.total.set(res.meta?.total ?? res.data.length);
           this.isLoading.set(false);
         },
@@ -150,13 +168,18 @@ export class VideosComponent implements OnInit {
         this.isSaving.set(false);
       },
       error: (err) => {
-        this.errorMessage.set(err.message ?? 'Không thể lưu video.');
+        if (err.status === 503 && err.error?.message?.startsWith('Đã lưu thay đổi')) {
+          this.selectedUnitId.set(payload.unit_id);
+          this.loadVideos(payload.unit_id);
+        }
+        this.errorMessage.set(err.error?.message ?? err.message ?? 'Không thể lưu video.');
         this.isSaving.set(false);
       },
     });
   }
 
   changePage(page: number): void {
+    if (page < 1 || page > this.pageCount() || page === this.page()) return;
     this.page.set(page);
     this.loadVideos();
   }
@@ -169,7 +192,13 @@ export class VideosComponent implements OnInit {
         if (this.videos().length === 1 && this.page() > 1) this.page.update((page) => page - 1);
         this.loadVideos();
       },
-      error: (err) => this.errorMessage.set(err.message ?? 'Không thể xóa video.'),
+      error: (err) => {
+        if (err.status === 503 && err.error?.message?.startsWith('Đã lưu thay đổi')) {
+          if (this.videos().length === 1 && this.page() > 1) this.page.update((page) => page - 1);
+          this.loadVideos();
+        }
+        this.errorMessage.set(err.error?.message ?? err.message ?? 'Không thể xóa video.');
+      },
     });
   }
 }
